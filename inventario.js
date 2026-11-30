@@ -351,7 +351,7 @@
     function tab(id, name, low) {
       nav.appendChild(el("button", {
         class: "tab", type: "button", role: "tab", "aria-selected": String(id === ui.tab),
-        onclick: function () { ui.tab = id; editing = ""; query = ""; prov = ""; $("search").value = ""; saveLocal(); render(); window.scrollTo(0, 0); }
+        onclick: function () { ui.tab = id; editing = ""; query = ""; prov = ""; $("search").value = ""; saveLocal(); render(); window.scrollTo(0, 0); var v = $("view"); v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter"); }
       }, [document.createTextNode(name), low ? el("small", { class: "low", text: String(low) }) : null]));
     }
     var toBuy = 0;

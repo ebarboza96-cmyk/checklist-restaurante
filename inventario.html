@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1d1613">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <title>Inventario · Restaurante</title>
-<link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="inventario.css">
 </head>
 <body>
@@ -13,9 +13,11 @@
   <div class="wrap">
     <p class="eyebrow">Restaurante · <a class="toplink" id="checkLink" href="index.html">Ir al checklist →</a></p>
     <h1>Inventario</h1>
-    <nav class="tabs" id="tabs" role="tablist"></nav>
   </div>
 </header>
+<div class="tabbar">
+  <div class="wrap"><nav class="tabs" id="tabs" role="tablist"></nav></div>
+</div>
 
 <main class="wrap">
   <section class="summary" aria-live="polite">
