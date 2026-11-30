@@ -249,6 +249,51 @@ window.INVENTARIO = [
     ]
   },
   {
+    // Lo que ya está preparado en la cocina. No tiene proveedor: cuando baja del mínimo sale en «Por preparar».
+    id: "produccion", name: "Producción", kind: "prod",
+    groups: [
+      { title: "Frescos (bolsitas de pulpa)", items: [
+        "Pulpa de fresa | bolsita | 10",
+        "Pulpa de cas | bolsita | 10",
+        "Pulpa de mora | bolsita | 10",
+        "Pulpa de maracuyá | bolsita | 10",
+        "Pulpa de guanábana | bolsita | 10",
+        "Pulpa de piña | bolsita | 10",
+        "Pulpa de tamarindo | bolsita | 10"
+      ]},
+      { title: "Carnes cocinadas y ahumadas", items: [
+        "Brisket ahumado | kg | 5",
+        "Pulled pork | kg | 5",
+        "Costilla de cerdo ahumada | kg | 5",
+        "Pollo cocinado | kg | 3",
+        "Tortas de hamburguesa porcionadas | unidad | 30",
+        "Alitas precocidas | kg | 3"
+      ]},
+      { title: "Salsas y bases", items: [
+        "Salsa BBQ de la casa | litro | 4",
+        "Salsa de tomate para pasta | litro | 6",
+        "Salsa boloñesa | litro | 4",
+        "Salsa blanca (Alfredo) | litro | 4",
+        "Aderezos de la casa | litro | 2",
+        "Caldo / fondo | litro | 5"
+      ]},
+      { title: "Guarniciones y pastas", items: [
+        "Pasta precocida porcionada | porción | 30",
+        "Arroz cocido | kg | 5",
+        "Frijoles cocidos | kg | 5",
+        "Frijoles molidos | kg | 3",
+        "Pico de gallo | kg | 2",
+        "Ensalada de repollo | kg | 3",
+        "Papas porcionadas | porción | 30"
+      ]},
+      { title: "Postres", items: [
+        "Tiramisú | porción | 10",
+        "Fresas preparadas | kg | 3",
+        "Crema chantilly | litro | 2"
+      ]}
+    ]
+  },
+  {
     id: "limpieza", name: "Limpieza",
     groups: [
       { title: "Químicos", items: [

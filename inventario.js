@@ -11,10 +11,11 @@
   // Datos compartidos por el equipo:
   //   st/{seccion}/{id}     -> { q: cantidad, min, n: nombre, u: unidad, x: quitado, t: fecha del último conteo }
   //   custom/{seccion}/{id} -> { n, u, min }   (productos agregados desde la app)
-  //   prov/{id}            -> nombre de un proveedor agregado desde la app
+  //   provs/{seccion}/{id}  -> nombre de un proveedor agregado a esa sección desde la app
+  //   prov/{id}             -> (versión anterior) proveedor agregado sin sección: sale en todas
   // En "p" va el proveedor del producto ("-" = sin proveedor).
-  var data = { st: {}, custom: {}, prov: {} };
-  var ROOTS = ["st", "custom", "prov"];
+  var data = { st: {}, custom: {}, prov: {}, provs: {} };
+  var ROOTS = ["st", "custom", "prov", "provs"];
   var BASE_PROV = window.PROVEEDORES || [];
   var NEW_PROV = "__nuevo__";
   var prov = "";            // filtro: "" todos · "-" sin proveedor · nombre
@@ -67,7 +68,7 @@
   function setAt(parts, v) {
     if (!parts.length) {
       v = v || {};
-      data = { st: v.st || {}, custom: v.custom || {}, prov: v.prov || {} };
+      data = { st: v.st || {}, custom: v.custom || {}, prov: v.prov || {}, provs: v.provs || {} };
       return;
     }
     var empty = v == null || (typeof v === "object" && !Object.keys(v).length);
@@ -91,7 +92,7 @@
     } else node[last] = v;
     ROOTS.forEach(function (key) { if (!data[key]) data[key] = {}; });
   }
-  function hasData() { return !!(Object.keys(data.st).length || Object.keys(data.custom).length || Object.keys(data.prov).length); }
+  function hasData() { return !!(Object.keys(data.st).length || Object.keys(data.custom).length || Object.keys(data.prov).length || Object.keys(data.provs).length); }
 
   /* ---------- guardado local ---------- */
   function saveLocal() {
@@ -267,6 +268,7 @@
   }
   var LABEL = { sin: "Sin contar", out: "Agotado", low: "Bajo", ok: "Bien" };
   function needsBuy(it) { var s = status(it); return s === "out" || s === "low"; }
+  function isProd(sec) { return sec.kind === "prod"; }   // lo que se prepara en la cocina: no tiene proveedor ni se compra
   function patch(it, p) {
     var cur = {}, old = getAt(["st", it.sec.id, it.id]) || {}, k;
     for (k in old) cur[k] = old[k];
@@ -275,32 +277,48 @@
     write(["st", it.sec.id, it.id], Object.keys(cur).length ? cur : null);
   }
   function setQty(it, q) { patch(it, { q: q, t: q == null ? null : Date.now() }); }
-  function provNames(extra) {
-    var out = BASE_PROV.slice();
-    Object.keys(data.prov).forEach(function (k) { out.push(String(data.prov[k])); });
-    if (extra) out.push(extra);
-    out = out.filter(function (n, i) { return n && out.indexOf(n) === i; });
-    return out.sort(function (a, b) { return a.localeCompare(b, "es"); });
+  // Proveedores de una sección: los que traen sus productos, los que ya se usan en ella y los agregados ahí.
+  // Sin sección devuelve todos. Así en Verduras no sale la lista completa de abarrotes, y al revés.
+  var provCache = {};
+  function provNames(sec, extra) {
+    var key = sec ? sec.id : "*";
+    var out = provCache[key];
+    if (!out) {
+      out = [];
+      (sec ? [sec] : SECS).forEach(function (s) {
+        s.groups.forEach(function (g) { g.items.forEach(function (line) { out.push(parseLine(line).p); }); });
+        allItems(s).forEach(function (it) { out.push(it.p); });
+        var own = data.provs[s.id] || {};
+        Object.keys(own).forEach(function (k) { out.push(String(own[k])); });
+      });
+      if (!sec) out = out.concat(BASE_PROV);
+      Object.keys(data.prov).forEach(function (k) { out.push(String(data.prov[k])); });
+      out = out.filter(function (n, i) { return n && out.indexOf(n) === i; });
+      out.sort(function (a, b) { return a.localeCompare(b, "es"); });
+      provCache[key] = out;
+    }
+    return extra && out.indexOf(extra) === -1 ? out.concat(extra) : out;
   }
-  function addProv(raw) {
+  function addProv(sec, raw) {
     var n = clean(raw, 40);
     if (!n || n === "-") return "";
-    var same = provNames().filter(function (x) { return norm(x) === norm(n); })[0];
-    if (same) return same;
-    write(["prov", "p" + hash(norm(n))], n);
+    // si ya existe en otra sección se usa el mismo nombre, para que la lista de compras los junte
+    var same = provNames(null).filter(function (x) { return norm(x) === norm(n); })[0];
+    if (same) n = same;
+    if (provNames(sec).indexOf(n) === -1) { write(["provs", sec.id, "p" + hash(norm(n))], n); provCache = {}; }
     return n;
   }
   // Lista desplegable de proveedores, con la opción de crear uno nuevo
-  function provSelect(current, label, onpick) {
+  function provSelect(sec, current, label, onpick) {
     var sel = el("select", { class: "owner" + (current ? " has" : ""), "aria-label": label });
     sel.appendChild(el("option", { value: "", text: "Sin proveedor" }));
-    provNames(current).forEach(function (n) { sel.appendChild(el("option", { value: n, text: n })); });
+    provNames(sec, current).forEach(function (n) { sel.appendChild(el("option", { value: n, text: n })); });
     sel.appendChild(el("option", { value: NEW_PROV, text: "＋ Nuevo proveedor…" }));
     sel.value = current || "";
     sel.addEventListener("change", function () {
       var v = sel.value;
       if (v === NEW_PROV) {
-        v = addProv(prompt("Nombre del proveedor:"));
+        v = addProv(sec, prompt("Nombre del proveedor de " + sec.name + ":"));
         if (!v) { sel.value = current || ""; return; }
         if (!Array.prototype.some.call(sel.options, function (o) { return o.value === v; })) sel.insertBefore(el("option", { value: v, text: v }), sel.lastChild);
         sel.value = v;
@@ -333,10 +351,12 @@
     function tab(id, name, low) {
       nav.appendChild(el("button", {
         class: "tab", type: "button", role: "tab", "aria-selected": String(id === ui.tab),
-        onclick: function () { ui.tab = id; editing = ""; query = ""; $("search").value = ""; saveLocal(); render(); window.scrollTo(0, 0); }
+        onclick: function () { ui.tab = id; editing = ""; query = ""; prov = ""; $("search").value = ""; saveLocal(); render(); window.scrollTo(0, 0); }
       }, [document.createTextNode(name), low ? el("small", { class: "low", text: String(low) }) : null]));
     }
-    tab(BUY, "🛒 Por comprar", t.low + t.out);
+    var toBuy = 0;
+    SECS.forEach(function (sec) { if (!isProd(sec)) toBuy += allItems(sec).filter(needsBuy).length; });
+    tab(BUY, "🛒 Por comprar", toBuy);
     SECS.forEach(function (sec) {
       tab(sec.id, sec.name, allItems(sec).filter(needsBuy).length);
     });
@@ -360,16 +380,24 @@
     });
   }
 
+  function currentSec() {
+    if (query || ui.tab === BUY) return null;
+    return SECS.filter(function (s) { return s.id === ui.tab; })[0] || null;
+  }
   function renderProvFilter() {
-    var per = {}, none = 0;
-    SECS.forEach(function (sec) { allItems(sec).forEach(function (it) { if (it.p) per[it.p] = (per[it.p] || 0) + 1; else none++; }); });
-    if (prov && prov !== "-" && provNames().indexOf(prov) === -1 && !per[prov]) prov = "";
+    var sec = currentSec(), per = {}, none = 0;
     var sel = $("provSel");
+    sel.hidden = !!(sec && isProd(sec));
+    if (sel.hidden) { prov = ""; return; }
+    (sec ? [sec] : SECS).forEach(function (s) {
+      if (isProd(s)) return;
+      allItems(s).forEach(function (it) { if (it.p) per[it.p] = (per[it.p] || 0) + 1; else none++; });
+    });
+    var list = provNames(sec);
+    if (prov && prov !== "-" && list.indexOf(prov) === -1) prov = "";
     sel.textContent = "";
-    sel.appendChild(el("option", { value: "", text: "Todos los proveedores" }));
-    provNames().concat(Object.keys(per)).filter(function (n, i, a) { return a.indexOf(n) === i; })
-      .sort(function (a, b) { return a.localeCompare(b, "es"); })
-      .forEach(function (n) { sel.appendChild(el("option", { value: n, text: n + " (" + (per[n] || 0) + ")" })); });
+    sel.appendChild(el("option", { value: "", text: sec ? "Proveedores de " + sec.name : "Todos los proveedores" }));
+    list.forEach(function (n) { sel.appendChild(el("option", { value: n, text: n + " (" + (per[n] || 0) + ")" })); });
     sel.appendChild(el("option", { value: "-", text: "Sin proveedor (" + none + ")" }));
     sel.value = prov;
     sel.className = "who" + (prov ? " has" : "");
@@ -414,7 +442,7 @@
     if (it.t) meta += " · contado el " + new Date(it.t).toLocaleDateString("es-CR", { day: "numeric", month: "short" });
     li.appendChild(el("div", { class: "prod-name" }, [
       document.createTextNode(it.n), el("span", { class: "prod-meta", text: meta }),
-      provSelect(it.p, "Proveedor de " + it.n, function (v) { pendingRender = false; patch(it, { p: v || "-" }); render(); })
+      isProd(it.sec) ? null : provSelect(it.sec, it.p, "Proveedor de " + it.n, function (v) { pendingRender = false; patch(it, { p: v || "-" }); render(); })
     ]));
     li.appendChild(el("span", { class: "pill", text: LABEL[s] }));
 
@@ -445,15 +473,15 @@
   }
 
   function renderAdd(sec) {
-    var name = el("input", { type: "text", maxlength: "80", placeholder: "Ej. Chile panameño" });
+    var name = el("input", { type: "text", maxlength: "80", placeholder: isProd(sec) ? "Ej. Salsa BBQ de la casa" : "Ej. Chile panameño" });
     var unit = el("input", { type: "text", maxlength: "20", list: "units", placeholder: "kg" });
     var min = el("input", { type: "text", inputmode: "decimal", placeholder: "0" });
-    var chosen = prov && prov !== "-" ? prov : "";
+    var chosen = !isProd(sec) && prov && prov !== "-" ? prov : "";
     var form = el("form", { class: "addp" }, [
       el("label", { class: "f-name" }, [document.createTextNode("Agregar producto a " + sec.name), name]),
       el("label", { class: "f-unit" }, [document.createTextNode("Unidad"), unit]),
       el("label", { class: "f-min" }, [document.createTextNode("Mínimo"), min]),
-      el("label", { class: "f-prov" }, [document.createTextNode("Proveedor"), provSelect(chosen, "Proveedor del producto nuevo", function (v) { chosen = v; })]),
+      isProd(sec) ? null : el("label", { class: "f-prov" }, [document.createTextNode("Proveedor"), provSelect(sec, chosen, "Proveedor del producto nuevo", function (v) { chosen = v; })]),
       el("button", { type: "submit", text: "Agregar" })
     ]);
     form.addEventListener("submit", function (e) {
@@ -514,11 +542,11 @@
   function buyList() {
     function wanted(it) { return needsBuy(it) && (!prov || (prov === "-" ? !it.p : it.p === prov)); }
     if (buyBy !== "prov") {
-      return SECS.map(function (sec) { return { name: sec.name, items: allItems(sec).filter(wanted) }; })
+      return SECS.filter(function (s) { return !isProd(s); }).map(function (sec) { return { name: sec.name, items: allItems(sec).filter(wanted) }; })
         .filter(function (g) { return g.items.length; });
     }
     var by = {};
-    SECS.forEach(function (sec) { allItems(sec).filter(wanted).forEach(function (it) { (by[it.p] || (by[it.p] = [])).push(it); }); });
+    SECS.forEach(function (sec) { if (!isProd(sec)) allItems(sec).filter(wanted).forEach(function (it) { (by[it.p] || (by[it.p] = [])).push(it); }); });
     return Object.keys(by).sort(function (a, b) { return !a - !b || a.localeCompare(b, "es"); })
       .map(function (p) { return { name: p || "Sin proveedor", items: by[p] }; });
   }
@@ -532,7 +560,29 @@
     });
     return out.join("\n");
   }
+  // Lo de producción que está bajo el mínimo: no se compra, se prepara
+  function renderToMake(root) {
+    SECS.filter(isProd).forEach(function (sec) {
+      var its = allItems(sec).filter(needsBuy);
+      if (!its.length) return;
+      var card = el("div", { class: "sec" });
+      card.appendChild(el("h3", { class: "sub", text: "👨‍🍳 Por preparar en cocina (" + its.length + ")" }));
+      var ul = el("ul", { class: "items" });
+      its.forEach(function (it) {
+        ul.appendChild(el("li", { class: "buy s-" + status(it) }, [
+          el("div", {}, [el("b", { text: it.n }), el("br"), el("small", { text: "Hay " + fmt(it.q) + " · mínimo " + fmt(it.min) + " " + it.u })]),
+          el("span", { class: "need", text: "Hacer " + fmt(Math.max(it.min - it.q, 0)) + " " + it.u })
+        ]));
+      });
+      card.appendChild(ul);
+      root.appendChild(card);
+    });
+  }
   function renderBuy(root, t) {
+    renderBuyList(root, t);
+    if (!prov) renderToMake(root);
+  }
+  function renderBuyList(root, t) {
     var groups = buyList();
     if (t.sin) {
       root.appendChild(el("p", { class: "note-box", text: "Faltan " + t.sin + " productos por contar. Mientras un producto no tenga cantidad, no aparece en esta lista: entre a cada sección y póngale cuánto hay (0 si no hay nada)." }));
@@ -568,6 +618,7 @@
   }
 
   function render() {
+    provCache = {};
     if (ui.tab !== BUY && !SECS.some(function (s) { return s.id === ui.tab; })) ui.tab = SECS[0].id;
     var t = totals();
     renderTabs(t);

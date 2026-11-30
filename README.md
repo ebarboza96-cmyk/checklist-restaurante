@@ -22,7 +22,8 @@ En cada punto se puede:
 En `inventario.html` (enlace arriba del checklist) está el inventario del restaurante, por secciones: abarrotes, carnes, verduras y frutas, lácteos y huevos, bebidas, limpieza y desechables.
 
 - A cada producto se le pone **cuánto hay**; si baja del **mínimo** sale en **🛒 Por comprar**, agrupado por proveedor, listo para copiar o enviar.
-- Cada producto tiene su **proveedor** en una lista desplegable (PMT, Mayca, PriceSmart, MaxiPalí…), y se pueden crear proveedores nuevos ahí mismo.
+- Cada producto tiene su **proveedor** en una lista desplegable, y se pueden crear proveedores nuevos ahí mismo. Cada sección muestra solo sus propios proveedores (en Verduras no salen los de abarrotes); si uno vende en dos secciones, se agrega en las dos.
+- La sección **Producción** lleva lo que ya está preparado en cocina (bolsitas de fresco, carnes ahumadas, salsas…). No tiene proveedor: lo que baja del mínimo sale como «Por preparar en cocina».
 - Se pueden **agregar productos** al final de cada sección y cambiar nombre, unidad o mínimo con ✎.
 - Usa el mismo enlace de equipo que el checklist, así que se comparte igual.
 
