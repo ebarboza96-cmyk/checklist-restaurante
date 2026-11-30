@@ -1,1 +1,4 @@
 .claude/
+
+# Cotizaciones de proveedores (no publicar)
+*.xlsx

@@ -1,0 +1,75 @@
+/* Estilos propios del inventario (se suman a styles.css) */
+.toplink { color: inherit; text-transform: none; letter-spacing: 0; }
+.tab small.low { background: var(--ember); color: #fff; opacity: 1; padding: 1px 7px; border-radius: 99px; font-weight: 700; }
+
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 8px; text-align: center; font-size: 13px; color: var(--muted); }
+.stat b { display: block; font: 700 26px/1.1 Georgia, serif; color: var(--ink); }
+.stat.low b { color: var(--ember); }
+.stat.out b { color: var(--warn); }
+.stat.ok b { color: var(--ok); }
+
+.search { flex: 1 1 200px; min-width: 0; font: inherit; border: 1px solid var(--line); border-radius: 99px; padding: 8px 14px; background: var(--surface); color: var(--ink); }
+
+.prod { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 10px; align-items: center; padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--line); }
+.prod:last-child { border-bottom: 0; }
+.prod.s-low { background: var(--ember-soft); }
+.prod.s-out { background: var(--warn-soft); }
+.prod-name { font-weight: 600; }
+.prod-meta { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+.pill { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 99px; white-space: nowrap; background: var(--bg); color: var(--muted); }
+.s-ok .pill { background: var(--ok-soft); color: var(--ok); }
+.s-low .pill { background: var(--ember); color: #fff; }
+.s-out .pill { background: var(--warn); color: #fff; }
+
+.qty { display: flex; align-items: center; gap: 4px; }
+.qty button { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 700 20px/1 system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
+.qty button:active { background: var(--line); }
+.qty input { width: 68px; height: 40px; text-align: center; font: 700 17px/1 system-ui, sans-serif; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); -moz-appearance: textfield; appearance: textfield; }
+.qty input::-webkit-outer-spin-button, .qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.qty input::placeholder { color: var(--muted); font-weight: 400; }
+
+.edit { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; padding: 8px 0 4px; }
+.edit label, .addp label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--muted); }
+.edit input, .addp input { font: inherit; font-size: 15px; border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; background: var(--surface); color: var(--ink); min-width: 0; }
+.f-name { flex: 1 1 180px; }
+.f-unit input { width: 110px; }
+.f-min input { width: 84px; }
+.edit button, .addp button { font: inherit; font-size: 14px; font-weight: 600; border: 0; border-radius: 8px; padding: 8px 12px; cursor: pointer; background: var(--ember-soft); color: var(--ember); }
+.edit .danger { background: transparent; color: var(--warn); }
+
+.addp { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; padding: 12px 12px 14px 16px; border-top: 1px solid var(--line); }
+.hidden-note { padding: 10px 16px; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); }
+
+.buy-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.buy-actions .btn.main { background: var(--ember); border-color: var(--ember); color: #fff; font-weight: 700; }
+.buy { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.buy:last-child { border-bottom: 0; }
+.buy b { font-weight: 600; }
+.buy small { color: var(--muted); font-size: 13px; }
+.buy .need { font-weight: 700; color: var(--ember); white-space: nowrap; text-align: right; }
+.buy.s-out .need { color: var(--warn); }
+.note-box { background: var(--surface); border: 1px dashed var(--line); border-radius: 14px; padding: 12px 16px; margin: 12px 0; color: var(--muted); font-size: 14px; }
+
+@media (max-width: 520px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .prod { grid-template-columns: 1fr auto; }
+  .prod-name { grid-column: 1 / -1; }
+  .prod .pill { grid-column: 1; grid-row: 2; justify-self: start; }
+  .prod .side { grid-column: 2; grid-row: 2; }
+}
+.side { display: flex; align-items: center; gap: 4px; }
+
+@media print {
+  .summary .tools, .qty button, .addp, .edit, .buy-actions, .hidden-note { display: none !important; }
+  .qty input { border: 0; width: auto; }
+  .prod, .buy { break-inside: avoid; }
+  .prod.s-low, .prod.s-out { background: none; }
+}
+
+/* proveedor */
+.prod-name .owner { display: block; margin-top: 5px; font-weight: 400; max-width: 100%; }
+.prod-name .owner.has { font-weight: 600; }
+.f-prov .owner { font-size: 15px; padding: 7px 9px; border-radius: 8px; max-width: 190px; }
+.buy-by { margin: 12px 0 0; }
+@media print { .prod-name .owner:not(.has), #provSel, .buy-by { display: none !important; } .prod-name .owner { border: 0; padding: 0; background: none; appearance: none; } }

@@ -17,6 +17,17 @@ En cada punto se puede:
 - asignarle un **encargado** (y después filtrar "las tareas de Emanuel"),
 - agregar puntos propios en cada sección.
 
+## Inventario
+
+En `inventario.html` (enlace arriba del checklist) está el inventario del restaurante, por secciones: abarrotes, carnes, verduras y frutas, lácteos y huevos, bebidas, limpieza y desechables.
+
+- A cada producto se le pone **cuánto hay**; si baja del **mínimo** sale en **🛒 Por comprar**, agrupado por proveedor, listo para copiar o enviar.
+- Cada producto tiene su **proveedor** en una lista desplegable (PMT, Mayca, PriceSmart, MaxiPalí…), y se pueden crear proveedores nuevos ahí mismo.
+- Se pueden **agregar productos** al final de cada sección y cambiar nombre, unidad o mínimo con ✎.
+- Usa el mismo enlace de equipo que el checklist, así que se comparte igual.
+
+La lista inicial de productos y proveedores está en `inventario-data.js`.
+
 ## Que todo el equipo vea lo mismo (sincronización)
 
 Sin configurar nada, lo marcado se guarda solo en cada teléfono. Para que sea compartido y en vivo hay que conectar una base de datos gratuita de Firebase (una sola vez):

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1d1613">
+<title>Inventario · Restaurante</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="inventario.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">Restaurante · <a class="toplink" id="checkLink" href="index.html">Ir al checklist →</a></p>
+    <h1>Inventario</h1>
+    <nav class="tabs" id="tabs" role="tablist"></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="summary" aria-live="polite">
+    <div class="stats" id="stats"></div>
+    <div class="tools">
+      <input type="search" id="search" class="search" placeholder="Buscar producto…" aria-label="Buscar producto">
+      <select id="provSel" class="who" aria-label="Ver los productos de un proveedor"></select>
+      <div class="chips" id="filters"></div>
+    </div>
+  </section>
+
+  <div id="view"></div>
+
+  <footer class="foot">
+    <div class="sync" id="sync"></div>
+    <p>Copia de seguridad: <button class="link" id="exportBtn" type="button">Exportar</button> / <button class="link" id="importBtn" type="button">Importar</button> · <button class="link" id="printBtn" type="button">Imprimir</button></p>
+    <input type="file" id="importFile" accept="application/json" hidden>
+  </footer>
+</main>
+
+<datalist id="units">
+  <option value="kg"><option value="litro"><option value="galón"><option value="unidad"><option value="paquete">
+  <option value="caja"><option value="lata"><option value="botella"><option value="rollo"><option value="bolsa"><option value="porción">
+</datalist>
+
+<script src="config.js"></script>
+<script src="inventario-data.js"></script>
+<script src="inventario.js"></script>
+</body>
+</html>
